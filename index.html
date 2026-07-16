@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF7F0">
+<meta name="description" content="Claude від нуля до профі — універсальний посібник для чайників. 10 рівнів, 100 кроків.">
+<title>Claude від нуля до профі</title>
+<style>html,body{margin:0;padding:0;background:#FBF7F0}</style>
+</head>
+<body>
+<div id="app">
+  <header class="hd">
+    <div class="hd-inner">
+      <div class="brand">
+        <div class="logo">✳</div>
+        <div class="brand-txt">
+          <h1>Claude від нуля до профі</h1>
+          <div class="tag">Універсальний посібник · 10 рівнів · оновлено 2026</div>
+        </div>
+      </div>
+      <div class="prog-mini">
+        <span id="pmText">0 / 100</span>
+        <div class="pm-bar"><i id="pmFill"></i></div>
+      </div>
+    </div>
+    <nav class="levelnav" id="levelnav"></nav>
+  </header>
+
+  <main id="main"></main>
+
+  <section class="extras" id="extras"></section>
+
+  <footer class="ft">
+    <button class="btn ghost" id="resetBtn" type="button">Скинути позначки</button>
+    <span class="ft-note">Прогрес зберігається на цьому пристрої. Познач кроки, які вже освоїв.</span>
+  </footer>
+</div>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap');
+  :root{
+    --ink:#1A1712;--bg:#FBF7F0;--card:#fff;--line:#EAE0D2;
+    --rust:#C6532C;--rust-soft:#FBE7DD;--plum:#5B3A8E;--plum-soft:#EEE6F7;
+    --teal:#0E7C6B;--teal-soft:#DBF1EC;--gold:#B8860B;--gold-soft:#FBEFCE;
+    --muted:#8A8072;--shadow:0 1px 2px rgba(26,23,18,.05),0 10px 30px rgba(26,23,18,.06);
+    --tap:44px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  #app{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);
+    min-height:100vh;line-height:1.55;overflow-x:hidden;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .serif{font-family:'Fraunces',serif}
+
+  .hd{position:sticky;top:0;z-index:20;background:rgba(251,247,240,.94);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+    padding-top:env(safe-area-inset-top)}
+  .hd-inner{max-width:1000px;margin:0 auto;padding:12px clamp(14px,4vw,20px);
+    display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .logo{width:38px;height:38px;border-radius:11px;background:var(--ink);color:var(--bg);
+    display:grid;place-items:center;font-size:19px;flex:none}
+  .brand-txt{min-width:0}
+  h1{font-family:'Fraunces',serif;font-weight:700;font-size:clamp(18px,5vw,22px);margin:0;letter-spacing:-.3px;line-height:1.15}
+  .tag{font-size:clamp(11px,3vw,12.5px);color:var(--muted);margin-top:2px}
+  .prog-mini{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--muted)}
+  .pm-bar{width:110px;height:8px;background:var(--rust-soft);border-radius:99px;overflow:hidden}
+  .pm-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rust),var(--gold));transition:width .4s}
+
+  .levelnav{max-width:1000px;margin:0 auto;padding:4px clamp(14px,4vw,20px) 12px;
+    display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
+  .levelnav::-webkit-scrollbar{display:none}
+  .lvchip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:11px;
+    padding:9px 13px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);
+    white-space:nowrap;transition:background .15s,color .15s,border-color .15s;
+    display:flex;gap:7px;align-items:center;box-shadow:var(--shadow);min-height:var(--tap);scroll-snap-align:start;
+    touch-action:manipulation;user-select:none}
+  .lvchip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .lvchip:active{transform:scale(.97)}
+  .lvchip .n{font-family:'Fraunces',serif;font-weight:700}
+  .lvchip .dot{width:7px;height:7px;border-radius:99px;background:var(--teal);opacity:0;transition:opacity .2s;flex:none}
+  .lvchip.complete .dot{opacity:1}
+
+  main{max-width:1000px;margin:0 auto;padding:8px clamp(14px,4vw,20px) 20px}
+  .lvhead{display:flex;align-items:center;gap:12px;margin:18px 0 4px;flex-wrap:wrap}
+  .lvhead .big{font-family:'Fraunces',serif;font-size:15px;font-weight:700;color:var(--bg);background:var(--rust);
+    width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+  .lvhead h2{font-family:'Fraunces',serif;font-size:clamp(21px,6vw,26px);font-weight:700;margin:0;letter-spacing:-.5px;flex:1;min-width:0}
+  .lvhead .range{font-size:12.5px;color:var(--muted);font-weight:600;width:100%;padding-left:52px}
+  .lvgoal{background:var(--gold-soft);border:1px solid #EBD9A8;border-radius:12px;padding:11px 15px;
+    margin:12px 0 18px;font-size:13.5px}
+  .lvgoal b{font-family:'Fraunces',serif}
+
+  .steps{display:grid;gap:10px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;
+    box-shadow:var(--shadow);display:flex;gap:12px;align-items:flex-start;cursor:pointer;
+    transition:opacity .2s,border-color .15s;touch-action:manipulation}
+  .step:active{border-color:var(--plum)}
+  .step.done{opacity:.55}
+  .step.done .s-title{text-decoration:line-through;text-decoration-color:var(--muted)}
+  .num{font-family:'Fraunces',serif;font-weight:700;font-size:14px;color:var(--plum);background:var(--plum-soft);
+    min-width:34px;height:34px;padding:0 8px;border-radius:9px;display:grid;place-items:center;flex:none}
+  .cb{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:#fff;flex:none;margin-top:4px;
+    display:grid;place-items:center;transition:background .15s,border-color .15s}
+  .cb.on{background:var(--teal);border-color:var(--teal)}
+  .cb svg{opacity:0}.cb.on svg{opacity:1}
+  .s-body{flex:1;min-width:0}
+  .s-title{font-weight:600;font-size:15px;line-height:1.35}
+  .s-desc{font-size:13.5px;color:#5f574b;margin-top:3px}
+  .s-ex{font-size:13px;margin-top:9px;background:var(--plum-soft);border-left:3px solid var(--plum);
+    border-radius:0 8px 8px 0;padding:8px 11px;color:#3d2b5c;overflow-wrap:break-word;word-break:break-word}
+  .s-ex b{font-weight:700}
+  .s-ex code{font-family:ui-monospace,'SF Mono',Menlo,monospace;background:#fff;padding:1px 5px;
+    border-radius:5px;font-size:12.5px;overflow-wrap:break-word}
+
+  .extras{max-width:1000px;margin:0 auto;padding:10px clamp(14px,4vw,20px) 40px}
+  .extras h3{font-family:'Fraunces',serif;font-size:clamp(18px,5vw,20px);margin:26px 0 12px}
+  .cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+  .xcard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px 17px;box-shadow:var(--shadow)}
+  .xcard h4{font-family:'Fraunces',serif;font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .xcard .pill{font-size:11px;font-weight:700;color:var(--bg);background:var(--plum);padding:2px 7px;border-radius:99px}
+  .xcard ul{margin:0;padding-left:18px}
+  .xcard li{font-size:13px;margin-bottom:5px}
+  .formula{background:var(--ink);color:var(--bg)}
+  .formula h4{color:var(--bg)}
+  .frow{display:flex;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .frow:last-child{border:0}
+  .frow .k{font-family:'Fraunces',serif;font-weight:700;color:#F0C674;min-width:92px;flex:none}
+  .frow .v{color:#D8CFC2}
+  .mistakes li b{color:var(--rust)}
+
+  .btn{font-family:'Inter';font-weight:600;font-size:13px;padding:12px 18px;border-radius:10px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:var(--tap);touch-action:manipulation}
+  .btn:active{border-color:var(--rust)}
+  .btn.ghost{background:transparent}
+  .ft{max-width:1000px;margin:0 auto;padding:18px clamp(14px,4vw,20px) 50px;display:flex;gap:14px;
+    align-items:center;flex-wrap:wrap;border-top:1px solid var(--line)}
+  .ft-note{font-size:12.5px;color:var(--muted);flex:1;min-width:180px}
+
+  @media (hover:hover){
+    .lvchip:hover{border-color:var(--rust)}
+    .step:hover{border-color:var(--plum)}
+    .step:hover .cb{border-color:var(--teal)}
+    .btn:hover{border-color:var(--rust)}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<script>
+(function(){
+  "use strict";
+  var LEVELS = [
+    {n:1,title:"Основи",range:"Кроки 1–10",
+     goal:"Навчитися ефективно користуватися Claude — що це, як мислить і де його межі.",
+     steps:[
+      {t:"Що таке Claude",d:"ШІ-асистент від Anthropic. Пишеш звичайною мовою — він відповідає текстом, кодом, аналізом, картинками-схемами. Доступний у браузері, у застосунку на телефоні й на компʼютері.",ex:"Спробуй: <code>Розкажи простими словами, що ти вмієш</code>"},
+      {t:"Моделі 2026",d:"Родина моделей за потужністю: Haiku (найшвидша й найдешевша), Sonnet (збалансована, основна для більшості), Opus (для складного), і Fable 5 — найпотужніша. Новіше = зазвичай розумніше.",ex:"У безкоштовному тарифі — Sonnet і Haiku. Opus і Fable — у платних."},
+      {t:"Як він мислить",d:"Сучасні моделі самі вирішують, скільки «думати» над задачею (адаптивне мислення). Складне обдумують глибше, просте — швидко. Раніше це треба було вмикати вручну.",ex:"Біля вибору моделі часто є перемикач зусиль (effort) — вище для складних задач."},
+      {t:"Вікно контексту",d:"Скільки тексту Claude тримає в памʼяті одного чату. У сучасних моделях воно велике (до мільйона токенів ≈ ціла книга), тож можна вантажити довгі документи.",ex:"Для зовсім нової теми краще почати новий чат — менше плутанини."},
+      {t:"Тарифи",d:"Free — Sonnet і Haiku, пошук, проєкти, памʼять, конектори. Pro (~$20) — усі моделі, більше лімітів, Дослідження, Cowork. Max — для інтенсивного використання.",ex:"Почни з Free. Переходь на Pro, коли впираєшся в ліміти."},
+      {t:"Інтерфейс",d:"Зліва — історія чатів і проєкти, у центрі — діалог, знизу — поле вводу. Файли чіпляються скріпкою. Модель і зусилля перемикаються зверху.",ex:""},
+      {t:"Межі й перевірка",d:"Claude може помилятися й іноді вигадує факти («галюцинації»). Важливе перевіряй. Для свіжих даних вмикай веб-пошук, інакше він спирається на знання до своєї дати навчання.",ex:"<code>Перевір це через веб-пошук і дай джерела</code>"},
+      {t:"Керування чатом",d:"Enter — надіслати, Shift+Enter — новий рядок. На телефоні є голосовий ввід. Довгі чати можна перейменовувати й закріплювати.",ex:""},
+      {t:"Застосунки",d:"Веб (claude.ai), мобільний застосунок (iOS/Android) для швидких питань і голосу, і десктоп-застосунок — там живуть найпотужніші функції (Cowork, Code).",ex:"Для серйозної роботи зручніший десктоп; телефон — для питань на ходу."},
+      {t:"Перший корисний запит",d:"Почни з реальної задачі, а не тесту — одразу побачиш користь. Дай контекст і скажи, який результат хочеш.",ex:"Напр.: <code>Допоможи скласти план підготовки до співбесіди наступного тижня</code>"}
+     ]},
+    {n:2,title:"Промптинг",range:"Кроки 11–20",
+     goal:"Отримувати саме те, що треба, з першого разу — через чіткі, добре сформульовані запити.",
+     steps:[
+      {t:"Роль",d:"Признач Claude роль — відповідь стане фаховішою й у потрібному тоні.",ex:"<code>Ти — досвідчений редактор. Виправ цей лист…</code>"},
+      {t:"Контекст",d:"Скажи, для кого й навіщо. Той самий запит із контекстом дає значно кращий результат.",ex:"<code>Це лист керівнику, тон ввічливий, але впевнений</code>"},
+      {t:"Покрокове мислення",d:"Проси розібратися крок за кроком — менше помилок у логіці й математиці.",ex:"<code>Розберись крок за кроком, перш ніж дати відповідь</code>"},
+      {t:"Обмеження",d:"Задавай рамки: довжина, тон, формат, чого уникати. Рамки роблять відповідь передбачуваною.",ex:"<code>До 100 слів, простою мовою, без канцеляриту</code>"},
+      {t:"Розбивай задачі",d:"Велику задачу веди кроками-повідомленнями, а не одним гігантським запитом.",ex:"Спершу «зроби структуру», потім «розпиши перший пункт»."},
+      {t:"Самокритика",d:"Проси Claude знайти слабкі місця у власній відповіді й покращити її.",ex:"<code>Знайди слабкі місця в цьому тексті й перепиши сильніше</code>"},
+      {t:"Уточнення замість заново",d:"Не подобається — не починай спочатку, а скажи, що саме змінити.",ex:"<code>Те саме, але коротше й тепліше за тоном</code>"},
+      {t:"Постійні правила (стилі)",d:"Задай стиль спілкування, який діє в усіх чатах — через налаштування стилю або інструкції проєкту.",ex:"<code>Завжди відповідай українською, по суті, без довгих вступів</code>"},
+      {t:"Приклади в запиті",d:"Покажи приклад бажаного результату — Claude підлаштується під нього точніше за будь-який опис.",ex:"<code>Ось приклад стилю, який мені подобається: […]. Пиши так само</code>"},
+      {t:"Формат виводу",d:"Проси конкретний вигляд: список, таблиця, готовий пост, чек-лист.",ex:"<code>Дай відповідь таблицею: варіант і його плюси/мінуси</code>"}
+     ]},
+    {n:3,title:"Артефакти й візуалізації",range:"Кроки 21–30",
+     goal:"Створювати готові результати поруч із чатом: документи, сторінки, таблиці, схеми, міні-застосунки.",
+     steps:[
+      {t:"Що таке артефакти",d:"Коли Claude робить щось цілісне — документ, сайт, застосунок — воно відкривається в окремому вікні поруч із чатом, де це видно й можна одразу правити.",ex:"<code>Зроби односторінкове резюме за цими даними</code>"},
+      {t:"Правки прямо в тексті",d:"У готовому документі можна виділити шматок, написати, що змінити — і Claude виправить саме там, без переписування всього.",ex:"Виділи абзац → <code>зроби це коротше</code>"},
+      {t:"Вбудовані візуалізації",d:"Claude малює інтерактивні схеми, діаграми й графіки прямо в чаті — зручно для пояснень і даних.",ex:"<code>Покажи схемою, як влаштований цей процес</code>"},
+      {t:"Сторінки й документи",d:"Лендінги, резюме, запрошення, прості сайти — описуй словами, код Claude пише сам.",ex:"<code>Зроби сторінку-запрошення на день народження</code>"},
+      {t:"Адаптивність",d:"Проси, щоб результат гарно виглядав і на телефоні.",ex:"<code>Зроби, щоб добре відображалось на мобільному</code>"},
+      {t:"Живе редагування",d:"Кажи, що змінити — колір, порядок, текст — Claude оновлює артефакт на льоту.",ex:"<code>Зроби заголовок більшим і додай кнопку внизу</code>"},
+      {t:"Дебаг",d:"Щось працює не так — опиши симптом, Claude полагодить, знати код не обовʼязково.",ex:"<code>Кнопка не натискається — виправ</code>"},
+      {t:"Без коду словами",d:"Ти описуєш результат людською мовою; технічне Claude бере на себе.",ex:""},
+      {t:"Інтерактивне на телефоні",d:"Мобільний застосунок теж уміє показувати живі схеми, графіки й інтерактивні штуки прямо в розмові.",ex:""},
+      {t:"Міні-інструменти",d:"Калькулятори, чек-листи, трекери, шаблони — робочі маленькі застосунки під свою задачу.",ex:"<code>Зроби калькулятор витрат на подорож</code>"}
+     ]},
+    {n:4,title:"Файли, документи, дані",range:"Кроки 31–40",
+     goal:"Працювати зі своїми файлами — читати, аналізувати й створювати документи, таблиці, презентації.",
+     steps:[
+      {t:"Завантаження файлів",d:"Прикріпи PDF, зображення, документ чи таблицю — Claude прочитає й розбере вміст.",ex:"<code>Ось договір у PDF — поясни простими словами головне</code>"},
+      {t:"Аналіз зображень",d:"Claude бачить картинки: фото, скріншоти, схеми, рукописний текст.",ex:"<code>Що не так на цьому скріншоті помилки?</code>"},
+      {t:"Створення документів",d:"Claude генерує готові файли Word, PDF, презентації — не лише текст у чаті.",ex:"<code>Зроби це документом Word, який можна завантажити</code>"},
+      {t:"Робота з таблицями",d:"Аналіз даних, формули, чистка й упорядкування таблиць. У платних тарифах є Claude в Excel.",ex:"<code>Прибери дублі й порахуй суму за місяцями</code>"},
+      {t:"Презентації",d:"З нотаток чи тексту Claude збирає слайди. У платних тарифах є Claude в PowerPoint.",ex:"<code>Зроби 5 слайдів за цим текстом</code>"},
+      {t:"Підсумки довгих текстів",d:"Велике вікно контексту дозволяє кинути довгий документ і отримати стислий підсумок.",ex:"<code>Стисни цей звіт до 7 головних тез</code>"},
+      {t:"Витяг даних",d:"Витягуй потрібне з хаосу: дати, суми, пункти зі скріншотів, листів, PDF у таблицю.",ex:"<code>Витягни всі дати й суми з цих чеків у таблицю</code>"},
+      {t:"Переклад і адаптація",d:"Переклад із збереженням стилю, адаптація тексту під аудиторію.",ex:"<code>Переклади англійською в діловому тоні</code>"},
+      {t:"Порівняння документів",d:"Дай два файли — Claude знайде відмінності й ключові зміни.",ex:"<code>Що змінилось між цими двома версіями?</code>"},
+      {t:"Перевірка результату",d:"Для важливих цифр і фактів проси показати, звідки вони взяті, і перевіряй сам.",ex:""}
+     ]},
+    {n:5,title:"Claude як напарник",range:"Кроки 41–50",
+     goal:"Використовувати Claude як колегу з роллю в задачі, а не просто автовідповідач.",
+     steps:[
+      {t:"Мислення разом",d:"Веди діалог і думай уголос разом, а не чекай ідеальної відповіді з першого запиту.",ex:"<code>Давай разом накидаємо 10 варіантів і виберемо найкращі</code>"},
+      {t:"Рецензент",d:"Claude чесно оцінює твою роботу й показує, що покращити.",ex:"<code>Оціни цей текст як суворий, але доброзичливий редактор</code>"},
+      {t:"Стратег",d:"Допомагає бачити ціле й розставляти пріоритети.",ex:"<code>Допоможи визначити, з чого почати цей проєкт</code>"},
+      {t:"Дослідник",d:"Збирає й структурує інформацію під твоє питання.",ex:"<code>Збери за і проти двох варіантів і підсумуй</code>"},
+      {t:"Редактор",d:"Вичищає, скорочує, підсилює тексти.",ex:"<code>Скороти вдвічі без втрати сенсу</code>"},
+      {t:"Вчитель",d:"Пояснює складне під твій рівень — від «як пʼятирічному» до фахового.",ex:"<code>Поясни цю тему простими прикладами</code>"},
+      {t:"Планувальник",d:"Розкладає велику ціль на конкретні кроки й терміни.",ex:"<code>Склади покроковий план на 4 тижні</code>"},
+      {t:"Розвʼязувач проблем",d:"Дай проблему — отримаєш кілька варіантів рішень із плюсами й мінусами.",ex:"<code>Дай 3 рішення з плюсами і мінусами кожного</code>"},
+      {t:"Адвокат диявола",d:"Проси знайти слабкі місця й ризики твого плану.",ex:"<code>Побудь скептиком: де тут може все піти не так?</code>"},
+      {t:"Зміна ролей у чаті",d:"Перемикай ролі всередині одного діалогу під різні етапи роботи.",ex:"<code>Тепер побудь клієнтом і постав незручні питання</code>"}
+     ]},
+    {n:6,title:"Памʼять і Проєкти",range:"Кроки 51–60",
+     goal:"Зробити так, щоб Claude памʼятав контекст і не починав щоразу з нуля.",
+     steps:[
+      {t:"Памʼять між чатами",d:"Claude памʼятає важливе з минулих розмов і переносить у нові. Доступно всім, включно з безкоштовним тарифом.",ex:"Керується в Налаштування → Можливості → Памʼять."},
+      {t:"Що памʼять дає",d:"Не треба щоразу пояснювати, хто ти й над чим працюєш — Claude уже це враховує.",ex:"<code>Запамʼятай, що я віддаю перевагу коротким відповідям</code>"},
+      {t:"Керування памʼяттю",d:"Памʼять можна переглядати, редагувати й вимикати. Ти контролюєш, що зберігається.",ex:"<code>Забудь, будь ласка, інформацію про [тема]</code>"},
+      {t:"Що таке Проєкт",d:"Окремий простір під одну справу: свої інструкції, завантажені файли й усі повʼязані чати в одному місці.",ex:"Створи проєкт «Навчання» або «Ремонт» і працюй у ньому."},
+      {t:"Інструкції проєкту",d:"Задаєш контекст один раз — і кожен новий чат у проєкті стартує вже з ним.",ex:"<code>У цьому проєкті завжди відповідай стисло й по-діловому</code>"},
+      {t:"Файли проєкту",d:"Завантаж довідкові матеріали (стиль-гайд, нотатки, дані) — Claude спиратиметься на них.",ex:""},
+      {t:"Памʼять у межах проєкту",d:"Чим більше працюєш у проєкті, тим краще Claude орієнтується саме в цій справі.",ex:""},
+      {t:"Приватність",d:"Можна вимкнути використання даних для навчання в Налаштування → Приватність.",ex:""},
+      {t:"Коли новий чат",d:"Нова непов'язана тема — новий чат. Продовження справи — той самий проєкт.",ex:""},
+      {t:"Наведення ладу",d:"Перейменовуй, закріплюй і групуй чати в проєкти, щоб швидко знаходити потрібне.",ex:""}
+     ]},
+    {n:7,title:"Пошук і Дослідження",range:"Кроки 61–70",
+     goal:"Отримувати свіжу, перевірену інформацію з інтернету й глибокі звіти по темі.",
+     steps:[
+      {t:"Веб-пошук",d:"Перемикач у чаті: з ним Claude шукає в інтернеті в реальному часі й дає посилання на джерела.",ex:"<code>Знайди актуальну інформацію про це і додай джерела</code>"},
+      {t:"Коли вмикати пошук",d:"Для свіжого: новини, ціни, події, «хто зараз…», нові версії чогось. Для вічного (означення, історія) — не обовʼязково.",ex:""},
+      {t:"Режим Дослідження",d:"Глибший агентний режим (у платних тарифах): Claude робить багато пошуків і збирає структурований звіт із джерелами.",ex:"<code>Досліди тему й дай звіт із висновками та джерелами</code>"},
+      {t:"Перевірка джерел",d:"Дивись, звідки взято факти. Claude дає посилання — відкривай і звіряй важливе.",ex:"<code>Дай прямі посилання на кожне твердження</code>"},
+      {t:"Порівняння варіантів",d:"Дослідження добре підходить, щоб зважити варіанти: товари, підходи, рішення.",ex:"<code>Порівняй 3 варіанти за ціною, якістю й відгуками</code>"},
+      {t:"Свіжі дані обережно",d:"Навіть із пошуком перевіряй критичне (медицина, гроші, право) в офіційних джерелах.",ex:""},
+      {t:"Синтез, не копіювання",d:"Проси власними словами підсумувати кілька джерел, а не переказ одного.",ex:"<code>Підсумуй, що спільного й де джерела не згодні</code>"},
+      {t:"Локальні запити",d:"Пошук допомагає з місцевим: що поруч, актуальні години, ціни у твоєму регіоні.",ex:""},
+      {t:"Факт-чек",d:"Кидай сумнівне твердження — проси перевірити й показати докази за і проти.",ex:"<code>Перевір, чи це правда, з посиланнями</code>"},
+      {t:"Обмеження пошуку",d:"Пошук не бачить закритих сторінок (за паролем) і приватних документів — тільки відкритий інтернет.",ex:""}
+     ]},
+    {n:8,title:"Конектори",range:"Кроки 71–80",
+     goal:"Підключити Claude до сервісів, якими користуєшся: пошта, диск, календар, нотатки.",
+     steps:[
+      {t:"Що таке конектори",d:"Мости між Claude і твоїми застосунками, щоб він працював із твоїми даними, а не тільки з тим, що вставиш у чат.",ex:""},
+      {t:"Доступні всім",d:"Базові конектори є навіть на безкоштовному тарифі — це помітно розширює можливості.",ex:""},
+      {t:"Google Drive / Docs",d:"Доступ до твоїх документів: знайти, прочитати, підсумувати без ручного копіювання.",ex:"<code>Знайди на моєму диску нотатки зі зустрічі й підсумуй</code>"},
+      {t:"Пошта й календар",d:"Розбір листів, чернетки відповідей, пошук вільного часу (залежно від підключеного сервісу).",ex:"<code>Підсумуй непрочитані листи й познач важливі</code>"},
+      {t:"Нотатки (Notion тощо)",d:"Робота з твоїм робочим простором нотаток і базами.",ex:""},
+      {t:"Ти контролюєш доступ",d:"Підключаєш лише те, що хочеш, і бачиш, що Claude робить. Не давай зайвого доступу.",ex:""},
+      {t:"Дозволи на дії",d:"Дії (надіслати, змінити) зазвичай потребують твого підтвердження — нічого не відбувається потай.",ex:""},
+      {t:"Інтерактивні конектори",d:"У застосунку можна підключати сервіси, що малюють живі графіки й дошки прямо в розмові.",ex:""},
+      {t:"Своя екосистема",d:"Підключи саме ті сервіси, якими реально користуєшся щодня — так Claude вбудовується в твій потік.",ex:""},
+      {t:"Безпека",d:"Не давай доступ до чутливого без потреби й періодично переглядай підключення.",ex:""}
+     ]},
+    {n:9,title:"Автоматизація й Cowork",range:"Кроки 81–90",
+     goal:"Делегувати рутину: щоб Claude виконував багатокрокові задачі й працював за розкладом.",
+     steps:[
+      {t:"Що таке Cowork",d:"Помічник, якому делегуєш цілу задачу (не діалог). Працює з твоїми файлами й папками, робить чернетки, звіти, презентації й віддає готовий результат.",ex:"Для тих, хто не живе в терміналі — «робота на дотик» словами."},
+      {t:"Cowork будь-де",d:"Cowork працює на компʼютері, у вебі й на мобільному; сесії й файли привʼязані до акаунта й ідуть за тобою між пристроями.",ex:""},
+      {t:"Делегування задач",d:"Опиши результат — Claude сам виконає кроки: збере дані, оформить, збереже у файл.",ex:"<code>Збери ці нотатки в один охайний звіт і збережи файлом</code>"},
+      {t:"Задачі за розкладом",d:"Постав повторювану задачу на автопілот: ранковий підсумок, тижневий звіт, дайджест пошти.",ex:"<code>Щоранку роби короткий дайджест важливих новин по темі X</code>"},
+      {t:"Керування з телефону",d:"Можна запускати задачі дистанційно зі смартфона — агент працює, поки ти зайнятий іншим.",ex:""},
+      {t:"Що таке MCP",d:"Стандарт, який дозволяє Claude безпечно користуватися зовнішніми інструментами й діяти, а не лише радити. Це «двигун» під конекторами.",ex:""},
+      {t:"Захисні рамки",d:"Став межі, щоб автоматизація не робила зайвого; важливі дії — з підтвердженням.",ex:""},
+      {t:"З чого почати",d:"Обери одну повторювану рутину, налаштуй її й доведи до ладу, перш ніж додавати нові.",ex:"Напр. один щоденний ранковий брифінг."},
+      {t:"Готові набори (плагіни)",d:"Плагіни — це готові набори навичок і підключень під певну роль/задачу, які ставляться одним пакетом.",ex:""},
+      {t:"Межа розумного",d:"Автоматизуй передбачуване й нудне; рішення, де потрібне судження, лишай за собою.",ex:""}
+     ]},
+    {n:10,title:"Power User",range:"Кроки 91–100",
+     goal:"Вбудувати Claude у щоденну роботу так, щоб він став природною другою парою рук.",
+     steps:[
+      {t:"Своя бібліотека промптів",d:"Збери відточені запити під свої типові задачі — не пиши щоразу з нуля.",ex:"Зроби проєкт-«шпаргалку» зі своїми найкращими промптами."},
+      {t:"Свій стиль скрізь",d:"Налаштуй стиль спілкування й інструкції так, щоб відповіді одразу були «твої».",ex:""},
+      {t:"Правильна модель під задачу",d:"Щоденне — на Sonnet; складне й важливе — Opus/Fable; масове й просте — Haiku. Не плати за потужність там, де не треба.",ex:""},
+      {t:"Проєкти під кожну сферу",d:"Окремі простори під роботу, навчання, побут — кожен зі своїм контекстом і памʼяттю.",ex:""},
+      {t:"Ланцюжки задач",d:"Будуй процеси, де результат одного кроку йде в наступний — від чернетки до готового.",ex:""},
+      {t:"Автоматизуй рутину",d:"Регулярні звіти, дайджести, впорядкування файлів — на розклад, без твоєї участі щоразу.",ex:""},
+      {t:"Підключи свій світ",d:"Конектори до пошти, диска, нотаток, календаря — щоб Claude працював із реальними даними.",ex:""},
+      {t:"Перевіряй і володарюй",d:"Ти лишаєшся редактором і суддею: перевіряєш важливе, ухвалюєш рішення.",ex:""},
+      {t:"Вчися на ходу",d:"Проси Claude показувати кращі способи зробити те, що ти вже робиш.",ex:"<code>Як я міг би зробити це швидше наступного разу?</code>"},
+      {t:"Claude як звичка",d:"Фінал: ШІ — природна частина того, як ти працюєш, вчишся й вирішуєш щодня.",ex:""}
+     ]}
+  ];
+
+  var FORMULA = [
+    {k:"РОЛЬ",v:"Ким виступає Claude — «досвідчений редактор»"},
+    {k:"КОНТЕКСТ",v:"Для кого й навіщо це потрібно"},
+    {k:"ЗАДАЧА",v:"Що конкретно зробити"},
+    {k:"РАМКИ",v:"Тон, довжина, стиль, чого уникати"},
+    {k:"ФОРМАТ",v:"Як має виглядати результат"}
+  ];
+  var ROLES = ["Мислення разом","Рецензент","Стратег","Дослідник","Редактор","Вчитель","Планувальник","Адвокат диявола"];
+  var STARTERS = ["Виступи як [РОЛЬ]","Це для [АУДИТОРІЯ], мета — [ЦІЛЬ]","Думай крок за кроком","Рамки: [ТОН, ДОВЖИНА]","Формат: [СПИСОК/ТАБЛИЦЯ]","Ось приклад стилю: […]","Знайди слабкі місця й перепиши"];
+  var MISTAKES = ["Розмиті запити замість конкретних","Не даєш контексту й аудиторії","Просиш забагато за один раз","Не кажеш потрібний формат","Новий чат замість уточнення","Не наводиш приклад бажаного","Сліпо довіряєш без перевірки","Не вмикаєш пошук для свіжого"];
+
+  var KEY="claude-guide-progress-v2";
+  var done={}, active=0, mem={};
+
+  // Storage with layered fallback: window.storage -> localStorage -> in-memory
+  function storageSet(){
+    var payload=JSON.stringify({done:done});
+    try{
+      if(window.storage && window.storage.set){ window.storage.set(KEY,payload); return; }
+    }catch(e){}
+    try{ localStorage.setItem(KEY,payload); return; }catch(e){}
+    mem[KEY]=payload;
+  }
+  function storageLoad(cb){
+    try{
+      if(window.storage && window.storage.get){
+        var p=window.storage.get(KEY);
+        if(p && typeof p.then==="function"){
+          p.then(function(r){ apply(r&&r.value); cb(); }).catch(function(){ fallback(); cb(); });
+          return;
+        }
+      }
+    }catch(e){}
+    fallback(); cb();
+    function fallback(){
+      try{ var v=localStorage.getItem(KEY); if(v){apply(v); return;} }catch(e){}
+      if(mem[KEY]) apply(mem[KEY]);
+    }
+  }
+  function apply(raw){ if(!raw) return; try{ var o=JSON.parse(raw); if(o&&o.done) done=o.done; }catch(e){} }
+
+  var CHECK='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  var CHEV='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+
+  function esc(s){ return s; }
+  function stepId(li,si){ return "l"+li+"s"+si; }
+  function levelComplete(li){ for(var si=0;si<LEVELS[li].steps.length;si++){ if(!done[stepId(li,si)]) return false; } return true; }
+
+  var elNav=null, elMain=null, elExtras=null;
+
+  function renderNav(){
+    if(!elNav) return;
+    var html='';
+    for(var i=0;i<LEVELS.length;i++){
+      var L=LEVELS[i];
+      html+='<button type="button" class="lvchip'+(i===active?' active':'')+(levelComplete(i)?' complete':'')+'" data-i="'+i+'">'
+        +'<span class="n">'+L.n+'</span>'+L.title+'<span class="dot"></span></button>';
+    }
+    elNav.innerHTML=html;
+  }
+
+  function renderMain(){
+    if(!elMain) return;
+    var L=LEVELS[active];
+    var html='<div class="lvhead"><span class="big">'+L.n+'</span><h2>'+L.title+'</h2>'
+      +'<span class="range">'+L.range+'</span></div>'
+      +'<div class="lvgoal"><b>Ціль рівня:</b> '+L.goal+'</div><div class="steps">';
+    for(var si=0;si<L.steps.length;si++){
+      var s=L.steps[si], id=stepId(active,si), num=active*10+si+1, on=!!done[id];
+      html+='<div class="step'+(on?' done':'')+'" data-id="'+id+'" role="button" tabindex="0" aria-pressed="'+on+'">'
+        +'<span class="cb'+(on?' on':'')+'">'+CHECK+'</span>'
+        +'<span class="num">'+num+'</span>'
+        +'<div class="s-body"><div class="s-title">'+s.t+'</div>'
+        +'<div class="s-desc">'+s.d+'</div>'
+        +(s.ex?'<div class="s-ex">'+s.ex+'</div>':'')
+        +'</div></div>';
+    }
+    html+='</div>';
+    elMain.innerHTML=html;
+  }
+
+  function renderProg(){
+    var c=0; for(var k in done){ if(done[k]) c++; }
+    var t=document.getElementById('pmText'); if(t) t.textContent=c+' / 100';
+    var f=document.getElementById('pmFill'); if(f) f.style.width=(c)+'%';
+  }
+
+  function renderExtras(){
+    if(!elExtras) return;
+    var f=''; for(var i=0;i<FORMULA.length;i++){ f+='<div class="frow"><span class="k">'+FORMULA[i].k+'</span><span class="v">'+FORMULA[i].v+'</span></div>'; }
+    var r=''; for(var j=0;j<ROLES.length;j++){ r+='<li>'+ROLES[j]+'</li>'; }
+    var s=''; for(var m=0;m<STARTERS.length;m++){ s+='<li>'+STARTERS[m]+'</li>'; }
+    var mi=''; for(var n=0;n<MISTAKES.length;n++){ mi+='<li><b>✕</b> '+MISTAKES[n]+'</li>'; }
+    elExtras.innerHTML='<h3>Шпаргалки</h3><div class="cardgrid">'
+      +'<div class="xcard formula"><h4>Формула хорошого промпта</h4>'+f+'</div>'
+      +'<div class="xcard"><h4>Ролі напарника <span class="pill">режими</span></h4><ul>'+r+'</ul></div>'
+      +'<div class="xcard"><h4>Готові початки</h4><ul>'+s+'</ul></div>'
+      +'<div class="xcard mistakes"><h4>Помилки новачків</h4><ul>'+mi+'</ul></div>'
+      +'</div>';
+  }
+
+  function renderAll(){
+    try{ renderNav(); }catch(e){}
+    try{ renderMain(); }catch(e){}
+    try{ renderProg(); }catch(e){}
+    try{ renderExtras(); }catch(e){}
+  }
+
+  function toggle(id){
+    if(done[id]) delete done[id]; else done[id]=true;
+    try{ storageSet(); }catch(e){}
+    renderAll();
+  }
+
+  function wireEvents(){
+    if(elNav) elNav.addEventListener('click',function(e){
+      var b=e.target.closest('.lvchip'); if(!b) return;
+      active=parseInt(b.getAttribute('data-i'),10); renderNav(); renderMain();
+      try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(_){ try{window.scrollTo(0,0);}catch(__){} }
+    });
+    if(elMain){
+      elMain.addEventListener('click',function(e){
+        var st=e.target.closest('.step'); if(!st) return;
+        toggle(st.getAttribute('data-id'));
+      });
+      elMain.addEventListener('keydown',function(e){
+        if(e.key!=='Enter'&&e.key!==' ') return;
+        var st=e.target.closest('.step'); if(!st) return;
+        e.preventDefault(); toggle(st.getAttribute('data-id'));
+      });
+    }
+    var rb=document.getElementById('resetBtn');
+    if(rb) rb.addEventListener('click',function(){
+      if(confirm('Скинути всі позначки прогресу?')){ done={}; try{storageSet();}catch(e){} renderAll(); }
+    });
+  }
+
+  function boot(){
+    // grab elements now (script may run before or after DOM depending on host)
+    elNav=document.getElementById('levelnav');
+    elMain=document.getElementById('main');
+    elExtras=document.getElementById('extras');
+
+    // 1) DRAW FIRST, UNCONDITIONALLY — never let storage block rendering
+    renderAll();
+    wireEvents();
+
+    // 2) THEN try to restore saved progress; if it fails, the guide still works
+    try{
+      storageLoad(function(){ renderAll(); });
+    }catch(e){ /* no persistence available; guide remains fully usable */ }
+  }
+
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+
+</body>
+</html>
